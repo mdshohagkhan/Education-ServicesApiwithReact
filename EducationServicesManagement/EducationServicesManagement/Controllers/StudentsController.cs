@@ -1,15 +1,21 @@
 ﻿using EducationServicesManagement.Data;
 using EducationServicesManagement.Models;
 using EducationServicesManagement.Models.DTOs;
-using Microsoft.AspNetCore.Authorization; 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Hosting; 
+using Microsoft.AspNetCore.Hosting;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+
 namespace EducationServicesManagement.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize] 
+    [Authorize]
     public class StudentsController : ControllerBase
     {
         private readonly AppDbContext _context;
@@ -21,9 +27,9 @@ namespace EducationServicesManagement.Controllers
             _env = env;
         }
 
-       
+        // GET: api/Students
         [HttpGet]
-        [Authorize(Roles = "Admin, Teacher")] 
+        [Authorize(Roles = "Admin, Teacher")]
         public async Task<ActionResult<IEnumerable<StudentReadDto>>> GetStudents()
         {
             var students = await _context.Students
@@ -60,7 +66,7 @@ namespace EducationServicesManagement.Controllers
             return Ok(dtoList);
         }
 
-       
+        // GET: api/Students/5
         [HttpGet("{id}")]
         [Authorize(Roles = "Admin, Student")]
         public async Task<ActionResult<StudentReadDto>> GetStudent(int id)
@@ -72,10 +78,9 @@ namespace EducationServicesManagement.Controllers
 
             if (student == null) return NotFound();
 
-           
             if (User.IsInRole("Student") && student.Email != User.Identity.Name)
             {
-                return Forbid(); 
+                return Forbid();
             }
 
             var dto = new StudentReadDto
@@ -107,16 +112,23 @@ namespace EducationServicesManagement.Controllers
             return Ok(dto);
         }
 
-        
+        // POST: api/Students
         [HttpPost]
-        [Authorize(Roles = "Admin")] 
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<StudentReadDto>> PostStudent([FromForm] StudentCreateUpdateDto dto)
         {
+
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
             var student = new Student
             {
                 FullName = dto.FullName,
                 Email = dto.Email,
-                DateOfBirth = dto.DateOfBirth,
+
+                DateOfBirth = dto.DateOfBirth ?? DateTime.MinValue,
                 Picture = "noimage.png"
             };
 
@@ -128,7 +140,6 @@ namespace EducationServicesManagement.Controllers
             _context.Students.Add(student);
             await _context.SaveChangesAsync();
 
-            
             var studentReadDto = new StudentReadDto
             {
                 StudentId = student.StudentId,
@@ -140,15 +151,20 @@ namespace EducationServicesManagement.Controllers
 
             return CreatedAtAction(nameof(GetStudent), new { id = student.StudentId }, studentReadDto);
         }
- 
+
+        // PUT: api/Students/5
         [HttpPut("{id}")]
-        [Authorize(Roles = "Admin, Student")] 
+        [Authorize(Roles = "Admin, Student")]
         public async Task<IActionResult> PutStudent(int id, [FromForm] StudentCreateUpdateDto dto)
         {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
             var student = await _context.Students.FindAsync(id);
             if (student == null) return NotFound();
 
-           
             if (User.IsInRole("Student") && student.Email != User.Identity.Name)
             {
                 return Forbid();
@@ -156,7 +172,11 @@ namespace EducationServicesManagement.Controllers
 
             student.FullName = dto.FullName;
             student.Email = dto.Email;
-            student.DateOfBirth = dto.DateOfBirth;
+
+            if (dto.DateOfBirth.HasValue)
+            {
+                student.DateOfBirth = dto.DateOfBirth.Value;
+            }
 
             if (dto.PictureFile != null)
             {
@@ -181,9 +201,9 @@ namespace EducationServicesManagement.Controllers
             return NoContent();
         }
 
-        
+        // DELETE: api/Students/5
         [HttpDelete("{id}")]
-        [Authorize(Roles = "Admin")] 
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteStudent(int id)
         {
             var student = await _context.Students.FindAsync(id);
@@ -198,7 +218,6 @@ namespace EducationServicesManagement.Controllers
             return NoContent();
         }
 
-        
         private bool StudentExists(int id) => _context.Students.Any(e => e.StudentId == id);
 
         [NonAction]

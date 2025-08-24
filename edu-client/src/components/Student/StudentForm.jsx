@@ -31,7 +31,6 @@ const StudentForm = () => {
     const file = e.target.files[0];
     setPhotoFile(file);
     if (file) {
-     
       setCurrentPictureUrl(URL.createObjectURL(file));
     }
   };
@@ -41,16 +40,13 @@ const StudentForm = () => {
     setLoading(true);
     setError(null);
 
+   
     const formData = new FormData();
     formData.append("FullName", student.fullName);
     formData.append("Email", student.email);
     formData.append("DateOfBirth", student.dateOfBirth);
     
-    if (isEditMode) {
-      formData.append("StudentId", id);
-    }
     
-   
     if (photoFile) {
       formData.append("PictureFile", photoFile);
     }
@@ -65,8 +61,24 @@ const StudentForm = () => {
       }
       navigate("/students");
     } catch (err) {
-      console.error("Failed to save student", err.response?.data || err.message);
-      setError("Failed to save student. Please check the data and try again.");
+      console.error("Failed to save student", err);
+      
+     
+      if (err.response && err.response.data) {
+        
+        if (err.response.data.errors) {
+          const errorMessages = Object.values(err.response.data.errors)
+            .flat()
+            .join(' ');
+          setError(`Failed to save student: ${errorMessages}`);
+        } else {
+          
+          setError(`Failed to save student: ${err.response.data.title || 'An unknown server error occurred.'}`);
+        }
+      } else {
+       
+        setError("Failed to save student. Please check your network connection.");
+      }
     } finally {
       setLoading(false);
     }
@@ -128,7 +140,6 @@ const StudentForm = () => {
             <Col md={6}>
               <Form.Group controlId="photoFile" className="mb-3">
                 <Form.Label>Photo</Form.Label>
-                
                 {(isEditMode && currentPictureUrl) || (!isEditMode && currentPictureUrl) ? (
                   <div className="mb-2">
                     <Image

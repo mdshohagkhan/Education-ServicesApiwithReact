@@ -7,7 +7,7 @@ namespace EducationServicesManagement.Models.DTOs
     {
         [Required]
         [EmailAddress]
-        public string Email { get; set; } 
+        public string Email { get; set; }
 
         [Required]
         [StringLength(100, MinimumLength = 6)]
@@ -18,7 +18,7 @@ namespace EducationServicesManagement.Models.DTOs
         public string ConfirmPassword { get; set; }
 
         [Required]
-        public string Role { get; set; } 
+        public string Role { get; set; }
     }
 
 
@@ -35,8 +35,8 @@ namespace EducationServicesManagement.Models.DTOs
     public class AuthResponseDto
     {
         public string Token { get; set; }
-        public string RefreshToken { get; set; } 
-        public string UserId { get; set; } 
+        public string RefreshToken { get; set; }
+        public string UserId { get; set; }
         public string Email { get; set; }
         public string Role { get; set; }
         public bool IsAuthSuccessful { get; set; }
@@ -89,15 +89,17 @@ namespace EducationServicesManagement.Models.DTOs
     {
         public int? StudentId { get; set; }
 
-        [Required, StringLength(100)]
+        [Required]
+        [StringLength(100)]
         public string FullName { get; set; }
 
-        [Required, EmailAddress]
+        [Required]
+        [EmailAddress]
         public string Email { get; set; }
 
-        public DateTime DateOfBirth { get; set; }
 
-        public string Picture { get; set; } = "noimage.png";
+        public DateTime? DateOfBirth { get; set; }
+
 
         public IFormFile? PictureFile { get; set; }
     }

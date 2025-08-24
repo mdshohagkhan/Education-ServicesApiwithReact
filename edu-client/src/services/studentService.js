@@ -10,22 +10,18 @@ export const getStudents = () => axiosPrivate.get(STUDENTS_ENDPOINT);
 
 export const getStudentById = (id) => axiosPrivate.get(`${STUDENTS_ENDPOINT}/${id}`);
 
-export const createStudent = (data, isMultipart = false) => {
-  if (isMultipart) {
-    return axiosPrivate.post(STUDENTS_ENDPOINT, data, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
-  }
-  return axiosPrivate.post(STUDENTS_ENDPOINT, data);
+
+export const createStudent = (data) => {
+  return axiosPrivate.post(STUDENTS_ENDPOINT, data, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
 };
 
-export const updateStudent = (id, data, isMultipart = false) => {
-  if (isMultipart) {
-    return axiosPrivate.put(`${STUDENTS_ENDPOINT}/${id}`, data, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
-  }
-  return axiosPrivate.put(`${STUDENTS_ENDPOINT}/${id}`, data);
+
+export const updateStudent = (id, data) => {
+  return axiosPrivate.put(`${STUDENTS_ENDPOINT}/${id}`, data, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
 };
 
 export const deleteStudent = (id) => axiosPrivate.delete(`${STUDENTS_ENDPOINT}/${id}`);
